@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Astronomis Arah Kiblat (DMS & Desimal)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Plus Jakarta Sans) -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons (via SVG fallbacks & inline representations) -->
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .compass-ring {
+            border: 6px solid #334155;
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.15);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10b981;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col justify-between antialiased selection:bg-emerald-500 selection:text-slate-900">
+
+    <!-- Header / Navigation -->
+    <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-emerald-500 to-teal-400 p-2.5 rounded-xl shadow-lg shadow-emerald-500/20">
+                    <!-- Qibla / Kaaba Icon SVG -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-md sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-1.5">
+                        Kalkulator Astronomis Arah Kiblat <span class="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/20">Akurat</span>
+                    </h1>
+                    <p class="text-[10px] sm:text-xs text-slate-400">Presisi Tinggi Berdasarkan Koordinat Geografis</p>
+                </div>
+            </div>
+
+            <div class="hidden md:flex items-center space-x-6 text-sm text-slate-300">
+                <span class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Koordinat Kakbah: 21.4225° N, 39.8262° E</span>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- Left Side: Inputs and Configuration (7 cols on lg) -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- Quick Info Alert -->
+                <div class="bg-indigo-950/40 border border-indigo-500/30 rounded-2xl p-5 flex items-start gap-4">
+                    <div class="bg-indigo-500/10 p-2 rounded-xl text-indigo-400 shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-semibold text-indigo-300">Cara Kerja Aplikasi</h4>
+                        <p class="text-xs text-indigo-200/80 mt-1 leading-relaxed">
+                            Aplikasi ini menghitung sudut arah kiblat (azimut) menggunakan metode trigonometri bola (spherical trigonometry) dari lokasi koordinat geografis mana pun di bumi langsung menuju Ka'bah di Makkah.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Main Calculator Card -->
+                <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6 mb-6">
+                        <div>
+                            <h2 class="text-xl font-bold text-white">Masukkan Koordinat Lokasi</h2>
+                            <p class="text-xs text-slate-400 mt-1">Gunakan GPS, pilih kota, atau isi nilai derajat secara manual.</p>
+                        </div>
+
+                        <!-- Toggle Input Format -->
+                        <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-800 self-start sm:self-auto">
+                            <button type="button" id="btn-tab-dms" onclick="switchTab('dms')" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition bg-emerald-500 text-slate-950">
+                                Format DMS
+                            </button>
+                            <button type="button" id="btn-tab-decimal" onclick="switchTab('decimal')" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
+                                Desimal
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- City Presets & GPS Auto-detect -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Pilih Kota Terdekat (Indonesia)</label>
+                            <select id="preset-cities" onchange="applyPresetCity()" class="w-full bg-slate-900 border border-slate-700/60 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition">
+                                <option value="">-- Pilih Kota / Cari --</option>
+                                <option value="-5.1476,119.4327" selected>Makassar (Sulawesi Selatan)</option>
+                                <option value="-6.2088,106.8456">Jakarta (DKI Jakarta)</option>
+                                <option value="-7.2575,112.7521">Surabaya (Jawa Timur)</option>
+                                <option value="-6.9175,107.6191">Bandung (Jawa Barat)</option>
+                                <option value="-7.7956,110.3695">Yogyakarta (DIY)</option>
+                                <option value="3.5952,98.6722">Medan (Sumatera Utara)</option>
+                                <option value="-0.9471,100.3543">Padang (Sumatera Barat)</option>
+                                <option value="-1.2654,116.8312">Balikpapan (Kalimantan Timur)</option>
+                                <option value="-3.3186,114.5944">Banjarmasin (Kalimantan Selatan)</option>
+                                <option value="-5.4500,105.2667">Bandar Lampung (Lampung)</option>
+                                <option value="-8.6705,115.2126">Denpasar (Bali)</option>
+                                <option value="-0.8615,134.0620">Manokwari (Papua Barat)</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button type="button" onclick="detectGPSLocation()" class="w-full bg-slate-900 hover:bg-slate-800 text-emerald-400 hover:text-emerald-300 font-semibold px-4 py-2.5 rounded-xl text-sm border border-emerald-500/30 hover:border-emerald-500/50 transition flex items-center justify-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <span>Gunakan Lokasi GPS Saya</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Input Form Container -->
+                    <form id="qibla-form" onsubmit="event.preventDefault(); calculateQibla();" class="space-y-6">
+
+                        <!-- TAB 1: DMS FORMAT -->
+                        <div id="tab-content-dms" class="space-y-6">
+                            <!-- Lintang (Latitude) -->
+                            <div>
+                                <span class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Lintang (Latitude) - DMS</span>
+                                <div class="grid grid-cols-12 gap-2 items-center">
+                                    <div class="col-span-4 sm:col-span-3">
+                                        <select id="lat_dir" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                            <option value="1">LU (+)</option>
+                                            <option value="-1" selected>LS (-)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-span-4 sm:col-span-3 flex items-center gap-1.5">
+                                        <input type="number" id="lat_deg" placeholder="Deg" min="0" max="90" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-center text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <span class="text-slate-400 font-bold">°</span>
+                                    </div>
+                                    <div class="col-span-4 sm:col-span-3 flex items-center gap-1.5">
+                                        <input type="number" id="lat_min" placeholder="Min" min="0" max="59" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-center text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <span class="text-slate-400 font-bold">'</span>
+                                    </div>
+                                    <div class="col-span-12 sm:col-span-3 mt-2 sm:mt-0 flex items-center gap-1.5">
+                                        <input type="number" id="lat_sec" placeholder="Sec" min="0" max="59" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-center text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <span class="text-slate-400 font-bold">"</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bujur (Longitude) -->
+                            <div>
+                                <span class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Bujur (Longitude) - DMS</span>
+                                <div class="grid grid-cols-12 gap-2 items-center">
+                                    <div class="col-span-4 sm:col-span-3">
+                                        <select id="lng_dir" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                            <option value="1" selected>BT (+)</option>
+                                            <option value="-1">BB (-)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-span-4 sm:col-span-3 flex items-center gap-1.5">
+                                        <input type="number" id="lng_deg" placeholder="Deg" min="0" max="180" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-center text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <span class="text-slate-400 font-bold">°</span>
+                                    </div>
+                                    <div class="col-span-4 sm:col-span-3 flex items-center gap-1.5">
+                                        <input type="number" id="lng_min" placeholder="Min" min="0" max="59" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-center text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <span class="text-slate-400 font-bold">'</span>
+                                    </div>
+                                    <div class="col-span-12 sm:col-span-3 mt-2 sm:mt-0 flex items-center gap-1.5">
+                                        <input type="number" id="lng_sec" placeholder="Sec" min="0" max="59" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-center text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <span class="text-slate-400 font-bold">"</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2: DECIMAL FORMAT -->
+                        <div id="tab-content-decimal" class="space-y-6 hidden">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Lintang (Latitude)</label>
+                                    <div class="relative">
+                                        <input type="number" id="decimal_lat" placeholder="Contoh: -5.1476" step="any" min="-90" max="90" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-4 pr-12 py-2.5 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                                        <span class="absolute inset-y-0 right-0 flex items-center pr-4 text-xs font-bold text-slate-500">LU/LS</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Bujur (Longitude)</label>
+                                    <div class="relative">
+                                        <input type="number" id="decimal_lng" placeholder="Contoh: 119.4327" step="any" min="-180" max="180" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-4 pr-12 py-2.5 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                                        <span class="absolute inset-y-0 right-0 flex items-center pr-4 text-xs font-bold text-slate-500">BT/BB</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="pt-4">
+                            <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold py-4 rounded-2xl transition transform active:scale-[0.98] shadow-lg shadow-emerald-500/20 text-center text-sm tracking-wide flex items-center justify-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                                </svg>
+                                <span>Hitung Koordinat & Tampilkan Arah</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Info Alert Box -->
+                    <div id="feedback-alert" class="mt-4 p-4 rounded-xl text-sm hidden"></div>
+                </div>
+
+            </div>
+
+            <!-- Right Side: Beautiful Compass & Math Breakdown (5 cols on lg) -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- Calculation Results Card -->
+                <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl text-center flex flex-col items-center">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Arah Kiblat Astronomis</h3>
+
+                    <!-- Main Value -->
+                    <div class="mb-2">
+                        <div id="qibla-degree" class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300 tracking-tight">0°</div>
+                        <p id="qibla-dms" class="text-sm text-slate-400 font-semibold mt-1">Sistem Derajat / DMS</p>
+                    </div>
+
+                    <!-- Compass Graphic Container -->
+                    <div class="relative w-64 h-64 my-6 flex items-center justify-center bg-slate-900/60 rounded-full border border-slate-800 shadow-inner">
+                        <!-- North / Cardinal Markers -->
+                        <span class="absolute top-4 text-xs font-black text-rose-500">U</span>
+                        <span class="absolute bottom-4 text-xs font-bold text-slate-400">S</span>
+                        <span class="absolute right-4 text-xs font-bold text-slate-400">T</span>
+                        <span class="absolute left-4 text-xs font-bold text-slate-400">B</span>
+
+                        <!-- Compass Dial Background with ticks -->
+                        <div class="absolute inset-6 rounded-full border border-dashed border-slate-700 flex items-center justify-center">
+                            <!-- Inner decoration -->
+                            <div class="w-10 h-10 rounded-full bg-slate-800/80 border border-slate-700/50 flex items-center justify-center z-10">
+                                <div class="w-3.5 h-3.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                            </div>
+                        </div>
+
+                        <!-- Needle Element -->
+                        <div id="compass-needle-wrapper" class="absolute inset-0 flex items-center justify-center transition-transform duration-1000 ease-out" style="transform: rotate(0deg);">
+                            <!-- The actual needle pointing Up to target angle -->
+                            <div class="absolute w-12 h-44 flex flex-col items-center justify-between pointer-events-none">
+                                <!-- Top Pointer (Qibla Arrow) -->
+                                <div class="w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-b-[30px] border-b-emerald-400 filter drop-shadow-[0_0_12px_rgba(16,185,129,0.8)]"></div>
+                                <!-- Middle Line decoration -->
+                                <div class="w-1.5 flex-grow bg-gradient-to-b from-emerald-400 to-slate-700"></div>
+                                <!-- Bottom Pointer -->
+                                <div class="w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-t-[20px] border-t-slate-700"></div>
+                            </div>
+
+                            <!-- Mini Kaaba Icon at the Qibla end of the needle -->
+                            <div class="absolute top-9 z-20 bg-slate-900 border border-emerald-400 p-1.5 rounded-lg shadow-md transform -translate-y-1/2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Mini Indicator for relative angle -->
+                        <div class="absolute top-1 text-[10px] bg-slate-900 px-2 py-0.5 rounded-full border border-slate-800 text-emerald-400 font-bold" id="compass-angle-text">0.00°</div>
+                    </div>
+
+                    <!-- Distance and Coordinates Summary -->
+                    <div class="w-full grid grid-cols-2 gap-4 pt-4 border-t border-slate-800 text-left">
+                        <div>
+                            <span class="block text-[10px] uppercase font-bold text-slate-500 tracking-wider">Jarak ke Kakbah</span>
+                            <span id="kaaba-distance" class="text-base font-bold text-slate-200">- km</span>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] uppercase font-bold text-slate-500 tracking-wider">Arah Kompas (N-E-S-W)</span>
+                            <span id="compass-bearing-label" class="text-base font-bold text-slate-200">Utara ke Barat</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Math & Formula Card -->
+                <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4">
+                    <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                        <span>Metode Rumus Astronomis</span>
+                    </h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Perhitungan menggunakan formula trigonometri bola (spherical trigonometry) yang mengaitkan koordinat lokal φ₁, λ₁ dengan Ka'bah (φ₂, λ₂) di Makkah:
+                    </p>
+                    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 text-center overflow-x-auto text-xs text-indigo-300 font-mono">
+                        q = atan2(sin(Δλ), cos(φ₁) · tan(φ₂) - sin(φ₁) · cos(Δλ))
+                    </div>
+                    <div class="text-[11px] text-slate-400 leading-relaxed space-y-1 bg-slate-900/40 p-4 rounded-xl border border-slate-800/60">
+                        <p class="font-semibold text-slate-300 mb-1">Keterangan:</p>
+                        <p>• φ₁ & λ₁ : Lintang & Bujur Lokasi Pengguna</p>
+                        <p>• φ₂ & λ₂ : Lintang & Bujur Ka'bah (Makkah)</p>
+                        <p>• Δλ : Selisih Bujur (λ₂ - λ₁)</p>
+                        <p>• q : Azimut (sudut arah kiblat)</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-900 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between text-slate-500 text-xs gap-4">
+            <p>&copy; 2026 Kalkulator Astronomis Arah Kiblat. Akurasi berbasis formula astrofisika & geodesi bola bumi.</p>
+            <div class="flex space-x-6">
+                <a href="https://github.com" target="_blank" class="hover:text-emerald-400 transition">Dokumentasi</a>
+                <a href="#" class="hover:text-emerald-400 transition">Kontak Ahli Astronomi</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JS Logic -->
+    <script>
+        // Global constants for Kaaba Coordinates (Makkah)
+        const KABAH_LAT = 21.422487;
+        const KABAH_LNG = 39.826206;
+        const EARTH_RADIUS_KM = 6371.0; // Mean radius of the Earth
+
+        // State variables
+        let currentTab = 'dms'; // 'dms' or 'decimal'
+
+        // Helper functions for Trig calculations
+        function toRad(deg) { return deg * (Math.PI / 180); }
+        function toDeg(rad) { return rad * (180 / Math.PI); }
+
+        // Switch custom tabs
+        function switchTab(tab) {
+            currentTab = tab;
+
+            const btnDms = document.getElementById('btn-tab-dms');
+            const btnDec = document.getElementById('btn-tab-decimal');
+            const contentDms = document.getElementById('tab-content-dms');
+            const contentDec = document.getElementById('tab-content-decimal');
+
+            if (tab === 'dms') {
+                btnDms.className = "px-4 py-1.5 rounded-lg text-xs font-semibold transition bg-emerald-500 text-slate-950 shadow";
+                btnDec.className = "px-4 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white";
+                contentDms.classList.remove('hidden');
+                contentDec.classList.add('hidden');
+            } else {
+                btnDms.className = "px-4 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white";
+                btnDec.className = "px-4 py-1.5 rounded-lg text-xs font-semibold transition bg-emerald-500 text-slate-950 shadow";
+                contentDms.classList.add('hidden');
+                contentDec.classList.remove('hidden');
+
+                // Synchronize values from DMS to Decimal if values exist
+                syncDmsToDecimal();
+            }
+        }
+
+        // Synchronize values from DMS form into Decimal form
+        function syncDmsToDecimal() {
+            const latDir = parseFloat(document.getElementById('lat_dir').value);
+            const latDeg = Math.abs(parseFloat(document.getElementById('lat_deg').value) || 0);
+            const latMin = Math.abs(parseFloat(document.getElementById('lat_min').value) || 0);
+            const latSec = Math.abs(parseFloat(document.getElementById('lat_sec').value) || 0);
+            latitude = latDir * (latDeg + (latMin / 60) + (latSec / 3600));
+
+            const lngDir = parseFloat(document.getElementById('lng_dir').value);
+            const lngDeg = Math.abs(parseFloat(document.getElementById('lng_deg').value) || 0);
+            const lngMin = Math.abs(parseFloat(document.getElementById('lng_min').value) || 0);
+            const lngSec = Math.abs(parseFloat(document.getElementById('lng_sec').value) || 0);
+            longitude = lngDir * (lngDeg + (lngMin / 60) + (lngSec / 3600));
+
+            if (latitude && !isNaN(latitude)) {
+                document.getElementById('decimal_lat').value = latitude.toFixed(6);
+            }
+            if (longitude && !isNaN(longitude)) {
+                document.getElementById('decimal_lng').value = longitude.toFixed(6);
+            }
+        }
+
+        // Apply selected preset city values
+        function applyPresetCity() {
+            const presetSelect = document.getElementById('preset-cities');
+            if (!presetSelect.value) return;
+
+            const [lat, lng] = presetSelect.value.split(',').map(Number);
+
+            // Set decimal representation
+            document.getElementById('decimal_lat').value = lat;
+            document.getElementById('decimal_lng').value = lng;
+
+            // Set DMS representation
+            setDmsFieldsFromDecimal(lat, lng);
+
+            // Auto run calculation on change
+            calculateQibla();
+        }
+
+        // Helper to decompose decimal coordinate to DMS
+        function setDmsFieldsFromDecimal(lat, lng) {
+            // Latitude DMS split
+            const latDir = lat >= 0 ? 1 : -1;
+            document.getElementById('lat_dir').value = latDir;
+
+            const absLat = Math.abs(lat);
+            const latDeg = Math.floor(absLat);
+            const latMinFloat = (absLat - latDeg) * 60;
+            const latMin = Math.floor(latMinFloat);
+            const latSec = ((latMinFloat - latMin) * 60).toFixed(2);
+
+            document.getElementById('lat_deg').value = latDeg;
+            document.getElementById('lat_min').value = latMin;
+            document.getElementById('lat_sec').value = latSec;
+
+            // Longitude DMS split
+            const lngDir = lng >= 0 ? 1 : -1;
+            document.getElementById('lng_dir').value = lngDir;
+
+            const absLng = Math.abs(lng);
+            const lngDeg = Math.floor(absLng);
+            const lngMinFloat = (absLng - lngDeg) * 60;
+            const lngMin = Math.floor(lngMinFloat);
+            const lngSec = ((lngMinFloat - lngMin) * 60).toFixed(2);
+
+            document.getElementById('lng_deg').value = lngDeg;
+            document.getElementById('lng_min').value = lngMin;
+            document.getElementById('lng_sec').value = lngSec;
+        }
+
+        // Auto detect geolocation
+        function detectGPSLocation() {
+            const alertBox = document.getElementById('feedback-alert');
+            alertBox.className = "mt-4 p-4 rounded-xl text-sm bg-indigo-950/50 border border-indigo-500/30 text-indigo-300";
+            alertBox.innerHTML = "<span class='flex items-center gap-2'><svg class='animate-spin h-4 w-4 text-emerald-400' fill='none' viewBox='0 0 24 24'><circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle><path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z'></path></svg> Meminta akses GPS perangkat Anda...</span>";
+            alertBox.classList.remove('hidden');
+
+            if (!navigator.geolocation) {
+                alertBox.className = "mt-4 p-4 rounded-xl text-sm bg-red-950/50 border border-red-500/30 text-red-300";
+                alertBox.innerText = "Maaf, peramban Anda tidak mendukung penentuan lokasi otomatis GPS.";
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+
+                    // Set values
+                    document.getElementById('decimal_lat').value = lat.toFixed(6);
+                    document.getElementById('decimal_lng').value = lng.toFixed(6);
+                    setDmsFieldsFromDecimal(lat, lng);
+
+                    alertBox.className = "mt-4 p-4 rounded-xl text-sm bg-emerald-950/50 border border-emerald-500/30 text-emerald-300";
+                    alertBox.innerText = `Lokasi Anda berhasil terdeteksi: Lintang ${lat.toFixed(4)}, Bujur ${lng.toFixed(4)}.`;
+
+                    // Reset preset selector
+                    document.getElementById('preset-cities').value = "";
+
+                    // Calculate immediately
+                    calculateQibla();
+                },
+                (error) => {
+                    alertBox.className = "mt-4 p-4 rounded-xl text-sm bg-amber-950/50 border border-amber-500/30 text-amber-300";
+                    alertBox.innerText = "Gagal memuat GPS otomatis (izin ditolak atau koneksi tidak stabil). Gunakan input manual atau preset kota.";
+                },
+                { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+            );
+        }
+
+        // Convert decimal values to beautifully formatted string
+        function decimalToDMSString(decimal) {
+            let d = Math.floor(decimal);
+            let mDecimal = (decimal - d) * 60;
+            let m = Math.floor(mDecimal);
+            let s = Math.round((mDecimal - m) * 60);
+            if (s === 60) {
+                s = 0;
+                m += 1;
+            }
+            if (m === 60) {
+                m = 0;
+                d += 1;
+            }
+            return `${d}° ${m}' ${s}"`;
+        }
+
+        // Calculate direct distance to Kaaba using Haversine Formula
+        function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
+            const dLat = toRad(lat2 - lat1);
+            const dLon = toRad(lon2 - lon1);
+
+            const a =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return EARTH_RADIUS_KM * c;
+        }
+
+        // Main Calculation Controller
+        function calculateQibla() {
+            let latitude = 0;
+            let longitude = 0;
+
+            const alertBox = document.getElementById('feedback-alert');
+
+            if (currentTab === 'dms') {
+                // Get values from DMS
+                const latDir = parseFloat(document.getElementById('lat_dir').value);
+                const latDeg = Math.abs(parseFloat(document.getElementById('lat_deg').value) || 0);
+                const latMin = Math.abs(parseFloat(document.getElementById('lat_min').value) || 0);
+                const latSec = Math.abs(parseFloat(document.getElementById('lat_sec').value) || 0);
+                latitude = latDir * (latDeg + (latMin / 60) + (latSec / 3600));
+
+                const lngDir = parseFloat(document.getElementById('lng_dir').value);
+                const lngDeg = Math.abs(parseFloat(document.getElementById('lng_deg').value) || 0);
+                const lngMin = Math.abs(parseFloat(document.getElementById('lng_min').value) || 0);
+                const lngSec = Math.abs(parseFloat(document.getElementById('lng_sec').value) || 0);
+                longitude = lngDir * (lngDeg + (lngMin / 60) + (lngSec / 3600));
+            } else {
+                // Get from Decimals
+                latitude = parseFloat(document.getElementById('decimal_lat').value);
+                longitude = parseFloat(document.getElementById('decimal_lng').value);
+            }
+
+            // Validation Guard
+            if (isNaN(latitude) || isNaN(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+                alertBox.className = "mt-4 p-4 rounded-xl text-sm bg-rose-950/50 border border-rose-500/30 text-rose-300";
+                alertBox.innerText = "Harap masukkan nilai Lintang (-90 s/d 90) and Bujur (-180 s/d 180) yang valid.";
+                alertBox.classList.remove('hidden');
+                return;
+            }
+
+            // Calculations based on Spherical Trigonometry
+            const phi1 = toRad(latitude);
+            const L1 = toRad(longitude);
+            const phi2 = toRad(KABAH_LAT);
+            const L2 = toRad(KABAH_LNG);
+
+            const dL = L2 - L1;
+            const y = Math.sin(dL);
+            const x = Math.cos(phi1) * Math.tan(phi2) - Math.sin(phi1) * Math.cos(dL);
+
+            let qiblaRad = Math.atan2(y, x);
+            let qiblaDeg = toDeg(qiblaRad);
+
+            // Normalize bearing to [0, 360] range
+            if (qiblaDeg < 0) qiblaDeg += 360;
+
+            // Render Output values
+            document.getElementById('qibla-degree').innerText = qiblaDeg.toFixed(2) + "°";
+            document.getElementById('qibla-dms').innerText = decimalToDMSString(qiblaDeg);
+
+            // Adjust visual compass wrapper rotation (rotate the whole dial dynamically)
+            document.getElementById('compass-needle-wrapper').style.transform = `rotate(${qiblaDeg}deg)`;
+            document.getElementById('compass-angle-text').innerText = qiblaDeg.toFixed(2) + "°";
+
+            // Calculate Distance to Makkah Kaaba
+            const distance = calculateHaversineDistance(latitude, longitude, KABAH_LAT, KABAH_LNG);
+            document.getElementById('kaaba-distance').innerText = `${distance.toLocaleString('id-ID', {maximumFractionDigits: 1})} km`;
+
+            // Calculate directional label (e.g. West-North-West)
+            let directionLabel = "";
+            if (qiblaDeg > 270 && qiblaDeg < 360) {
+                directionLabel = `Utara ke Barat (${(360 - qiblaDeg).toFixed(1)}° B-U)`;
+            } else if (qiblaDeg > 0 && qiblaDeg < 90) {
+                directionLabel = `Utara ke Timur (${qiblaDeg.toFixed(1)}° U-T)`;
+            } else if (qiblaDeg > 90 && qiblaDeg < 180) {
+                directionLabel = `Selatan ke Timur (${(180 - qiblaDeg).toFixed(1)}° S-T)`;
+            } else if (qiblaDeg > 180 && qiblaDeg < 270) {
+                directionLabel = `Selatan ke Barat (${(qiblaDeg - 180).toFixed(1)}° S-B)`;
+            } else if (qiblaDeg === 270) {
+                directionLabel = "Tepat Barat (270°)";
+            } else if (qiblaDeg === 90) {
+              
+                directionLabel = "Tepat Timur (90°)";
+            } else if (qiblaDeg === 0 || qiblaDeg === 360) {
+                directionLabel = "Tepat Utara (0°)";
+            } else if (qiblaDeg === 180) {
+                directionLabel = "Tepat Selatan (180°)";
+            }
+            document.getElementById('compass-bearing-label').innerText = directionLabel;
+
+            // Auto hide error if successful
+            alertBox.classList.add('hidden');
+        }
+
+        // Initialize with Makassar Preset on Load
+        window.onload = function() {
+            // Apply preset on load
+            applyPresetCity();
+        };
+    </script>
+</body>
+</html>
